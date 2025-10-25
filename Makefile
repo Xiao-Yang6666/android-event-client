@@ -33,7 +33,7 @@ build:
 	@echo "构建日期: $(BUILD_DATE)"
 	@echo "目标平台: $(GOOS)/$(GOARCH)"
 	@echo "正在构建应用程序..."
-	@GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -o $(OUTPUT) main.go
+	@GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -o $(OUTPUT) ./cmd/server
 	@echo "构建成功: $(OUTPUT)"
 
 # 清理构建产物

@@ -45,3 +45,17 @@ Thumbs.db
 /build/
 /dist/
 /android-event-client
+android-sms-client
+android-sms-client.exe
+
+# Runtime directories
+/logs/
+/stats/
+/data/
+*.db
+
+# Frontend build
+/web/dist/
+/web/frontend/build/
+/web/frontend/node_modules/
+/web/frontend/dist/

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"path/filepath"
 
 	"android-event-client/internal/app"
 	"android-event-client/pkg/utils"
@@ -17,8 +16,8 @@ var (
 
 func init() {
 	// 解析命令行参数
-	flag.StringVar(&configPath, "config", "configs/config.yaml", "配置文件路径")
-	
+	flag.StringVar(&configPath, "config", "data/config.yaml", "配置文件路径")
+
 	// 显示版本号
 	showVer := flag.Bool("version", false, "显示版本号")
 	flag.Parse()
@@ -34,22 +33,8 @@ func init() {
 
 func main() {
 	log.Println("Android SMS Client 启动中...")
-	
-	// 获取可执行文件所在目录
-	exePath, err := os.Executable()
-	if err != nil {
-		log.Fatalf("获取可执行文件路径失败: %v", err)
-	}
-	exeDir := filepath.Dir(exePath)
-	
-	// 如果配置路径是相对路径，转换为基于 exe 父目录的绝对路径
-	if !filepath.IsAbs(configPath) {
-		// exe 在 bin/ 下，父目录是安装根目录
-		installRoot := filepath.Dir(exeDir)
-		configPath = filepath.Join(installRoot, configPath)
-		log.Printf("配置文件路径: %s", configPath)
-	}
-	
+	log.Printf("配置文件路径: %s", configPath)
+
 	// 检查并终止已存在的进程
 	if err := utils.CheckAndKillExistingProcess(); err != nil {
 		log.Printf("检查已存在进程时出错: %v", err)

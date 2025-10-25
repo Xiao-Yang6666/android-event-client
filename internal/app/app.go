@@ -4,15 +4,14 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
-	"path/filepath"
 	"runtime"
 	"syscall"
 	"time"
 
 	"android-event-client/configs"
 	"android-event-client/internal/database"
-	"android-event-client/internal/desktop"
 	"android-event-client/internal/mqtt"
 	"android-event-client/internal/web"
 )
@@ -29,25 +28,23 @@ type App struct {
 
 // NewApp 创建新的应用程序实例
 func NewApp(configPath string) (*App, error) {
-	// 获取安装根目录（用于路径解析）
-	exePath, err := os.Executable()
-	if err != nil {
-		return nil, fmt.Errorf("获取可执行文件路径失败: %v", err)
-	}
-	exeDir := filepath.Dir(exePath)
-	installRoot := filepath.Dir(exeDir) // exe在bin/下，父目录是安装根
-
 	// 加载配置
 	config, err := configs.LoadConfig(configPath)
 	if err != nil {
 		return nil, err
 	}
 
-	// 解析相对路径为基于安装目录的绝对路径
-	config.ResolveRelativePaths(installRoot)
+	// 获取当前工作目录
+	workDir, err := os.Getwd()
+	if err != nil {
+		workDir = "."
+	}
+
+	// 解析相对路径为基于当前工作目录的绝对路径
+	config.ResolveRelativePaths(workDir)
 
 	log.Printf("已加载配置，MQTT服务器: %s:%d", config.MQTT.Broker, config.MQTT.Port)
-	log.Printf("安装根目录: %s", installRoot)
+	log.Printf("工作目录: %s", workDir)
 	log.Printf("数据库目录: %s", config.Database.Directory)
 
 	// 初始化数据库
@@ -107,7 +104,21 @@ func (a *App) Run() error {
 		log.Printf("默认账号: admin / admin123")
 
 		// 延迟2秒后打开浏览器，给Web服务器启动时间
-		desktop.OpenBrowserAfterDelay(webURL, 2*time.Second)
+		go func() {
+			time.Sleep(2 * time.Second)
+			var cmd *exec.Cmd
+			switch runtime.GOOS {
+			case "windows":
+				cmd = exec.Command("cmd", "/c", "start", webURL)
+			case "linux":
+				cmd = exec.Command("xdg-open", webURL)
+			}
+			if cmd != nil {
+				if err := cmd.Start(); err != nil {
+					log.Printf("无法打开浏览器: %v", err)
+				}
+			}
+		}()
 	}
 
 	// 等待中断信号
