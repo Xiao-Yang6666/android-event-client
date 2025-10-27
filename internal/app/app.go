@@ -4,11 +4,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"os/exec"
-	"os/signal"
-	"runtime"
-	"syscall"
-	"time"
 
 	"android-event-client/configs"
 	"android-event-client/internal/database"
@@ -97,32 +92,12 @@ func (a *App) Run() error {
 
 	log.Printf("Android SMS Client 已启动，正在监听主题: %s", a.config.MQTT.Topic)
 
-	// 在Windows和Linux上自动打开浏览器
-	if a.config.Web.Enabled && (runtime.GOOS == "windows" || runtime.GOOS == "linux") {
+	// 显示Web管理界面信息
+	if a.config.Web.Enabled {
 		webURL := fmt.Sprintf("http://localhost:%d", a.config.Web.Port)
 		log.Printf("Web管理界面: %s", webURL)
 		log.Printf("默认账号: admin / admin123")
-
-		// 延迟2秒后打开浏览器，给Web服务器启动时间
-		go func() {
-			time.Sleep(2 * time.Second)
-			var cmd *exec.Cmd
-			switch runtime.GOOS {
-			case "windows":
-				cmd = exec.Command("cmd", "/c", "start", webURL)
-			case "linux":
-				cmd = exec.Command("xdg-open", webURL)
-			}
-			if cmd != nil {
-				if err := cmd.Start(); err != nil {
-					log.Printf("无法打开浏览器: %v", err)
-				}
-			}
-		}()
 	}
-
-	// 等待中断信号
-	a.waitForInterrupt()
 
 	return nil
 }
@@ -130,16 +105,6 @@ func (a *App) Run() error {
 // ensureDirectories 确保所有必要的目录存在
 func (a *App) ensureDirectories() {
 	// 所有数据现在都通过数据库存储
-}
-
-// waitForInterrupt 等待中断信号
-func (a *App) waitForInterrupt() {
-	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
-	<-sig
-
-	// 断开连接
-	a.Shutdown()
 }
 
 // Shutdown 关闭应用程序

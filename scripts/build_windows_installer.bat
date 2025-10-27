@@ -8,6 +8,11 @@ echo ===================================================
 echo Android SMS Client Windows 安装程序构建工具
 echo ===================================================
 echo.
+echo 目标安装结构:
+echo - 应用程序: 安装目录根路径
+echo - 配置文件: configs 子目录
+echo - 数据文件: data 子目录
+echo.
 
 REM 检查是否在正确的目录
 if not exist "%~dp0android-sms-client.iss" (
@@ -36,8 +41,9 @@ if exist "dist\AndroidSMSClient-Setup.exe" del /f /q "dist\AndroidSMSClient-Setu
 
 echo.
 echo [3/7] 创建构建目录结构...
-mkdir "build\windows\bin" 2>nul
+mkdir "build\windows" 2>nul
 mkdir "build\windows\configs" 2>nul
+mkdir "build\windows\data" 2>nul
 mkdir "dist" 2>nul
 
 echo.
@@ -56,18 +62,18 @@ set GOOS=windows
 set GOARCH=amd64
 set CGO_ENABLED=0
 
-REM 注意：不使用 -H=windowsgui 以便能看到控制台输出
-go build -o "build\windows\bin\android-sms-client.exe" -ldflags="-s -w" ./cmd/server
+REM 使用 -H=windowsgui 隐藏控制台窗口，程序将作为后台服务运行，通过系统托盘访问
+go build -o "build\windows\android-sms-client.exe" -ldflags="-s -w -H=windowsgui" .
 if %ERRORLEVEL% neq 0 (
     echo 编译失败，请检查 Go 环境和源代码！
     pause
     exit /b 1
 )
-echo 编译成功: build\windows\bin\android-sms-client.exe
+echo 编译成功: build\windows\android-sms-client.exe
 
 echo.
 echo [6/7] 复制配置文件...
-copy "configs\config.yaml" "build\windows\configs\" >nul
+copy "data\config.yaml" "build\windows\configs\" >nul
 if %ERRORLEVEL% neq 0 (
     echo 错误: 复制配置文件失败！
     pause
@@ -76,7 +82,24 @@ if %ERRORLEVEL% neq 0 (
 echo 配置文件复制完成
 
 echo.
-echo [7/7] 构建安装程序...
+echo [7/7] 复制前端文件到构建目录...
+if not exist "build\windows\web\dist" mkdir "build\windows\web\dist"
+xcopy /E /I /Y "web\dist\*" "build\windows\web\dist\" >nul
+if %ERRORLEVEL% neq 0 (
+    echo 错误: 复制前端文件失败！
+    pause
+    exit /b 1
+)
+echo 前端文件复制完成
+
+echo.
+echo [8/7] 准备数据目录...
+REM 如果需要在安装包中包含示例数据，可以在这里复制
+REM copy "data\*.yaml" "build\windows\data\" >nul 2>&1
+echo 数据目录准备完成（运行时将创建数据库文件）
+
+echo.
+echo [9/7] 构建安装程序...
 
 REM 检查 Inno Setup 是否安装
 set ISCC_PATH=

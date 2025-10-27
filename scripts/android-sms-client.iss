@@ -40,7 +40,7 @@ MinVersion=6.1
 
 ; 安装/卸载图标（可选，需要提供图标文件）
 ; SetupIconFile=..\assets\icon.ico
-; UninstallDisplayIcon={app}\bin\{#MyAppExeName}
+; UninstallDisplayIcon={app}\{#MyAppExeName}
 
 ; 许可协议（可选）
 ; LicenseFile=..\LICENSE.txt
@@ -55,13 +55,17 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式(&D)"; GroupDescription: "其他快捷方式:"; Flags: unchecked
+Name: "startup"; Description: "开机自动启动(&S)"; GroupDescription: "附加选项:"; Flags: unchecked
 
 [Files]
-; 可执行文件
-Source: "..\build\windows\bin\{#MyAppExeName}"; DestDir: "{app}\bin"; Flags: ignoreversion
+; 可执行文件（安装到根目录）
+Source: "..\build\windows\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
-; 配置文件
+; 配置文件（安装到 configs 目录）
 Source: "..\build\windows\configs\config.yaml"; DestDir: "{app}\configs"; Flags: ignoreversion
+
+; 前端文件（安装到 web/dist 目录）
+Source: "..\build\windows\web\dist\*"; DestDir: "{app}\web\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; 说明文件（如果存在）
 ; Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
@@ -69,22 +73,27 @@ Source: "..\build\windows\configs\config.yaml"; DestDir: "{app}\configs"; Flags:
 
 [Dirs]
 ; 创建必要的目录
+Name: "{app}\configs"; Permissions: users-modify
+Name: "{app}\data"; Permissions: users-modify
 Name: "{app}\logs"; Permissions: users-modify
 Name: "{app}\stats"; Permissions: users-modify
 Name: "{app}\codes"; Permissions: users-modify
 
 [Icons]
 ; 开始菜单快捷方式
-Name: "{group}\{#MyAppName}"; Filename: "{app}\bin\{#MyAppExeName}"; WorkingDir: "{app}"; Comment: "启动 {#MyAppName}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Comment: "启动 {#MyAppName}"
 Name: "{group}\配置文件"; Filename: "{app}\configs\config.yaml"; Comment: "编辑配置文件"
 Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"; Comment: "卸载 {#MyAppName}"
 
 ; 桌面快捷方式（如果用户选择）
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\bin\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon; Comment: "启动 {#MyAppName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon; Comment: "启动 {#MyAppName}"
+
+; 开机自启动快捷方式（如果用户选择）
+Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: startup; Comment: "启动 {#MyAppName}"
 
 [Run]
 ; 安装完成后提供选项启动程序
-Filename: "{app}\bin\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent; WorkingDir: "{app}"
+Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent; WorkingDir: "{app}"
 
 [Code]
 // 检查是否已安装旧版本
