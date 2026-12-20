@@ -256,7 +256,7 @@ sudo systemctl enable android-sms-client
 
 ## 📄 许可
 
-[许可证类型] - 详见 LICENSE 文件
+[MITNC-1.0](LICENSE) - 详见 LICENSE 文件
 
 ## 🙏 致谢
 
